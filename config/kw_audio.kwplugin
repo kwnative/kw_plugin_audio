@@ -1,0 +1,8 @@
+id=audio
+library=kw_audio.dll
+abi=1
+enabled=1
+roles=rendered
+requires=
+after=
+startup=early
