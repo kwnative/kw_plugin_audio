@@ -19,6 +19,11 @@
 #include "pe_capture.hpp"
 
 namespace {
+// Same property as PKEY_Device_InstanceId / DEVPKEY_Device_InstanceId.
+// Older MinGW headers omit the PROPERTYKEY declaration; retain the exact
+// Windows property identifier without requiring a newer SDK header.
+constexpr PROPERTYKEY device_instance_id = {
+    {0x78c34fc8, 0x104a, 0x4aca, {0x9e, 0xa4, 0x52, 0x4d, 0x52, 0x99, 0x6e, 0x57}}, 256};
 template<class T> struct Com {
     T *p = nullptr;
     ~Com() { if (p) p->Release(); }
@@ -76,7 +81,7 @@ bool endpoint_guid(IMMDevice *device, GUID &id) {
 // Unknown metadata never becomes an assumed non-Bluetooth device.
 audio::Transport pnp_transport(IMMDevice *device) {
     wchar_t id[MAX_DEVICE_ID_LEN];
-    if (!property_string(device, PKEY_Device_InstanceId, id, MAX_DEVICE_ID_LEN)) return audio::Transport::unknown;
+    if (!property_string(device, device_instance_id, id, MAX_DEVICE_ID_LEN)) return audio::Transport::unknown;
     auto result = audio::Transport::unknown;
     DEVINST node;
     if (CM_Locate_DevNodeW(&node, id, CM_LOCATE_DEVNODE_NORMAL) != CR_SUCCESS)

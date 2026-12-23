@@ -15,7 +15,10 @@ $(CONFIG_DIR)/%: $(REPO_ROOT)/config/%
 $(BIN_DIR)/kw_audio.dll: $(ALL_OBJECTS)
 	@mkdir -p "$(@D)"
 	$(WINDOWS_CXX) $(DLL_FLAGS) -s -static-libstdc++ $^ -lole32 -luuid -lcfgmgr32 -o "$@"
-check: $(BUILD_DIR)/tests/audio_test.exe
+check: $(BUILD_DIR)/tests/audio_test.exe $(OUT_DIR)/tests/legacy_property_headers.o
+$(OUT_DIR)/tests/legacy_property_headers.o: $(REPO_ROOT)/tests/legacy_property_headers.cpp $(REPO_ROOT)/src/audio.cpp $(REPO_ROOT)/src/capture_policy.hpp $(REPO_ROOT)/src/pe_capture.hpp
+	@mkdir -p "$(@D)"
+	$(WINDOWS_CXX) $(CPPFLAGS) $(CXXFLAGS) -c "$<" -o "$@"
 diagnostics: $(BIN_DIR)/kw_audio_devices.exe
 $(BIN_DIR)/kw_audio_devices.exe: $(REPO_ROOT)/src/audio_devices.cpp $(REPO_ROOT)/src/audio.cpp $(REPO_ROOT)/src/capture_policy.hpp $(REPO_ROOT)/src/pe_capture.hpp
 	@mkdir -p "$(@D)"
